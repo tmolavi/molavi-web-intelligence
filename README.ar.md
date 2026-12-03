@@ -269,3 +269,11 @@ python3 scripts/sync_benchmarks.py
 **التكامل مع المنظومة:** [وكيل هرمس Hermes](integrations/hermes/) | [التوائم الرقمية همزاد Hamzad](integrations/hamzad/)
 
 </div>
+
+<!-- ECOSYSTEM_INTEGRATION_START -->
+## البنية المعمارية والتكامل في المنظومة
+
+- **Ecosystem Layer**: `Layer 4: GEO Intelligence`
+- **Role**: خدمة استخبارات الويب (FastAPI + Playwright) مع حماية SSRF وSchemaHealer ومعايير قياس تحفظ الخصوصية.
+- **Core OS**: [`molavi-agentic-os`](https://github.com/tmolavi/molavi-agentic-os) | **Evolving Memory**: [`tm-second-brain`](https://github.com/tmolavi/tm-second-brain) | **MCP GEO Facade**: [`mcp-geo-server`](https://github.com/tmolavi/mcp-geo-server)
+<!-- ECOSYSTEM_INTEGRATION_END -->

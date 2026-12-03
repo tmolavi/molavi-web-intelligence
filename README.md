@@ -452,3 +452,11 @@ The web tool on `molavi.pro` provides an opt-in benchmark contribution mechanism
 **Author:** Taqi Molavi  
 **Website:** [https://molavi.pro](https://molavi.pro)  
 **Ecosystem Integrations:** [TM Molavi Agentic OS](https://github.com/tmolavi/molavi-agentic-os) | [TM Second Brain](https://github.com/tmolavi/tm-second-brain) | [Hermes Agent](integrations/hermes/) | [Hamzad Digital Twins](integrations/hamzad/)
+
+<!-- ECOSYSTEM_INTEGRATION_START -->
+## Architecture & Ecosystem Integration
+
+- **Ecosystem Layer**: `Layer 4: GEO Intelligence`
+- **Role**: FastAPI + Playwright web intelligence service with SSRF protection, SchemaHealer, and privacy-safe anonymized benchmarking.
+- **Core OS**: [`molavi-agentic-os`](https://github.com/tmolavi/molavi-agentic-os) | **Evolving Memory**: [`tm-second-brain`](https://github.com/tmolavi/tm-second-brain) | **MCP GEO Facade**: [`mcp-geo-server`](https://github.com/tmolavi/mcp-geo-server)
+<!-- ECOSYSTEM_INTEGRATION_END -->
