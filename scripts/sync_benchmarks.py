@@ -20,7 +20,9 @@ def fetch_live_benchmarks():
     print(f"📡 Fetching live community benchmarks from {BENCHMARK_FEED_URL}...")
     req = urllib.request.Request(
         BENCHMARK_FEED_URL,
-        headers={"User-Agent": "MWIE-Benchmark-Sync/0.1.0 (+https://molavi.pro/tools/web-intelligence)"},
+        headers={
+            "User-Agent": "MWIE-Benchmark-Sync/0.1.0 (+https://molavi.pro/tools/web-intelligence)"
+        },
     )
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:

@@ -3,7 +3,8 @@ Integration Tests for Composio & Enriched Audit Endpoints.
 """
 
 import pytest
-from httpx import AsyncClient, ASGITransport
+from httpx import ASGITransport, AsyncClient
+
 from mwie.api.app import app
 
 

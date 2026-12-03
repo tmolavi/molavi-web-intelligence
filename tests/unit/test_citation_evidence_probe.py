@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from mwie.citations.citation_evidence_probe import CitationEvidenceProbe
 from mwie.parsing.html_parser import HTMLParser
 
@@ -38,7 +39,7 @@ def test_citation_evidence_probe_commercial_and_evidence():
             <footer>— Dr. Alex Smith</footer>
         </blockquote>
         <p>Reference study available at <a href="https://stanford.edu/research/ai-search">Stanford AI Lab</a> and <a href="https://arxiv.org/abs/2301.00000">arXiv preprint</a>.</p>
-        
+
         <section class="pricing-plans">
             <h2>Our Packages</h2>
             <table>

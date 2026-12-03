@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from mwie.engines.multi_engine_probe import MultiEngineProbe
 from mwie.parsing.html_parser import HTMLParser
 
@@ -69,18 +70,18 @@ def test_multi_engine_probe_defended_page():
     <body>
         <h1>Molavi Web Intelligence Platform</h1>
         <p>Molavi is a next-generation web intelligence and generative engine optimization system designed to audit digital properties across AI answer engines.</p>
-        
+
         <h2>How does Google AI Mode evaluate conversational queries?</h2>
         <p>Google AI Mode decomposes multi-facet conversational queries into four subtopics, evaluating entity alignment and top-30% direct answer extractability.</p>
-        
+
         <h2>What are the primary citation benchmarks in 2026?</h2>
         <p>According to empirical studies conducted in 2026 across 50,000 domains, AI citation reach grew by 85.4% year-over-year.</p>
-        
+
         <blockquote cite="https://arxiv.org/abs/2601.00000">
             "Direct answer clarity and verifiable statistics protect branded search visibility."
             <footer>— Lead Researcher at <a href="https://stanford.edu/research">Stanford AI</a> and <a href="https://arxiv.org/abs/2601.00000">arXiv.org</a></footer>
         </blockquote>
-        
+
         <table>
             <tr><th>Engine</th><th>Readiness Vector</th><th>Score</th></tr>
             <tr><td>ChatGPT GPT-5.6</td><td>Entity Graph & sameAs</td><td>95</td></tr>

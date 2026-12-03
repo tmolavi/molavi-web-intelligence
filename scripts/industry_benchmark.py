@@ -20,7 +20,6 @@ import argparse
 import asyncio
 import json
 import logging
-import os
 import re
 import sys
 import time
@@ -55,6 +54,7 @@ logger = logging.getLogger("industry_benchmark")
 # Try importing SAGE audit
 try:
     from sage_audit.core import SageAuditor
+
     HAS_SAGE = True
 except ImportError:
     HAS_SAGE = False
@@ -66,6 +66,7 @@ try:
     from mwie.parsing.html_parser import HTMLParser
     from mwie.seo.analyzer import SEOAnalyzer
     from mwie.seo.schema_healer import SchemaHealer
+
     HAS_MWIE = True
 except ImportError as e:
     HAS_MWIE = False
@@ -170,7 +171,9 @@ def audit_domain_sync(target_url: str, timeout: float = 20.0) -> dict[str, Any]:
             # Schema Graph Analysis
             entity_nodes = report.aeo.metrics.get("entity_nodes", 0)
             entity_types = report.aeo.metrics.get("entity_types", [])
-            types_str = ", ".join(entity_types[:3]) + (f" +{len(entity_types)-3}" if len(entity_types) > 3 else "")
+            types_str = ", ".join(entity_types[:3]) + (
+                f" +{len(entity_types) - 3}" if len(entity_types) > 3 else ""
+            )
             if entity_nodes > 0:
                 schema_graph_summary = f"{entity_nodes} nodes ({types_str})"
             else:
@@ -191,8 +194,6 @@ def audit_domain_sync(target_url: str, timeout: float = 20.0) -> dict[str, Any]:
                 critical_blocker = "None (Healthy baseline)"
 
             # Enrich with MWIE SchemaHealer if available
-            schema_gaps_list = []
-            needs_healing = False
             if HAS_MWIE and report.artifacts:
                 try:
                     # Look up snapshot or clean text if possible
@@ -292,7 +293,9 @@ def audit_domain_sync(target_url: str, timeout: float = 20.0) -> dict[str, Any]:
             grade = calculate_grade(mavi_score)
 
             # Schema summary
-            node_count = len(healer.nodes) if hasattr(healer, "nodes") else len(seo_rep.json_ld_schemas)
+            node_count = (
+                len(healer.nodes) if hasattr(healer, "nodes") else len(seo_rep.json_ld_schemas)
+            )
             schema_summary = f"{node_count} nodes" if node_count > 0 else "Deficient (0 nodes)"
 
             # Passage density
@@ -321,7 +324,9 @@ def audit_domain_sync(target_url: str, timeout: float = 20.0) -> dict[str, Any]:
                 "geo_score": geo_score,
                 "schema_graph": schema_summary,
                 "entity_nodes_count": node_count,
-                "entity_types": [s.get("@type", "Entity") for s in seo_rep.json_ld_schemas if isinstance(s, dict)],
+                "entity_types": [
+                    s.get("@type", "Entity") for s in seo_rep.json_ld_schemas if isinstance(s, dict)
+                ],
                 "passage_density": density_str,
                 "chunk_count": chunks_cnt,
                 "total_tokens": total_toks,
@@ -434,31 +439,39 @@ def generate_leaderboard_markdown(
             f"| {rank} | {domain_cell} | {mavi_cell} | {grade_cell} | {seo_cell} | {aeo_cell} | {geo_cell} | {schema_cell} | {density_cell} | {blocker_cell} |"
         )
 
-    lines.extend([
-        "",
-        "## 🔍 Strategic Diagnostics & Key Findings",
-        "",
-    ])
+    lines.extend(
+        [
+            "",
+            "## 🔍 Strategic Diagnostics & Key Findings",
+            "",
+        ]
+    )
 
     for idx, r in enumerate(results, start=1):
-        lines.append(f"### #{idx}. `{r['domain']}` — MAVI Score: {r['mavi_score']:.1f} ({r['grade']})")
+        lines.append(
+            f"### #{idx}. `{r['domain']}` — MAVI Score: {r['mavi_score']:.1f} ({r['grade']})"
+        )
         lines.append(f"- **URL:** [{r['url']}]({r['url']})")
-        lines.append(f"- **Pillar Breakdown:** Technical SEO `{r['seo_score']:.1f}/100` | Entity AEO `{r['aeo_score']:.1f}/100` | GEO `{r['geo_score']:.1f}/100`")
+        lines.append(
+            f"- **Pillar Breakdown:** Technical SEO `{r['seo_score']:.1f}/100` | Entity AEO `{r['aeo_score']:.1f}/100` | GEO `{r['geo_score']:.1f}/100`"
+        )
         lines.append(f"- **Schema Graph Integrity:** {r['schema_graph']}")
         lines.append(f"- **Passage Density:** {r['passage_density']}")
         lines.append(f"- **Primary Actionable Blocker:** {r['critical_blocker']}")
         lines.append("")
 
-    lines.extend([
-        "---",
-        "### 💡 Attribution & Verification Protocol",
-        "",
-        "- **Audit Engine:** Evaluated autonomously with [Molavi Web Intelligence Engine (MWIE)](https://molavi.pro/tools/web-intelligence) and [SAGE Audit Core](https://github.com/tmolavi/sage-audit).",
-        "- **Strategic Advisory:** Architecture & Generative Engine Optimization by [InTen Agency](https://inten.asia).",
-        "- **Scoring Weights:** Exact parity preserved — `Technical SEO 30%` · `Answer Engine Optimization 35%` · `Generative Engine Optimization 35%`.",
-        "- **Zero Paid APIs:** All audits executed locally without external commercial token dependencies.",
-        "",
-    ])
+    lines.extend(
+        [
+            "---",
+            "### 💡 Attribution & Verification Protocol",
+            "",
+            "- **Audit Engine:** Evaluated autonomously with [Molavi Web Intelligence Engine (MWIE)](https://molavi.pro/tools/web-intelligence) and [SAGE Audit Core](https://github.com/tmolavi/sage-audit).",
+            "- **Strategic Advisory:** Architecture & Generative Engine Optimization by [InTen Agency](https://inten.asia).",
+            "- **Scoring Weights:** Exact parity preserved — `Technical SEO 30%` · `Answer Engine Optimization 35%` · `Generative Engine Optimization 35%`.",
+            "- **Zero Paid APIs:** All audits executed locally without external commercial token dependencies.",
+            "",
+        ]
+    )
 
     return "\n".join(lines)
 
@@ -469,7 +482,9 @@ async def main_async(args: argparse.Namespace) -> int:
     # Parse input targets
     targets = parse_domains_input(args.input, args.urls)
     if not targets:
-        logger.error("No valid domain URLs provided. Use --input <file_or_urls> or pass URLs directly.")
+        logger.error(
+            "No valid domain URLs provided. Use --input <file_or_urls> or pass URLs directly."
+        )
         return 1
 
     industry = args.industry.strip() or "General"
@@ -514,7 +529,11 @@ async def main_async(args: argparse.Namespace) -> int:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "methodology": {
             "name": "Molavi AI Visibility Index (MAVI)",
-            "weights": {"technical_seo": 0.30, "aeo_schema_graph": 0.35, "geo_passage_density": 0.35},
+            "weights": {
+                "technical_seo": 0.30,
+                "aeo_schema_graph": 0.35,
+                "geo_passage_density": 0.35,
+            },
             "attribution": {
                 "engine": "https://molavi.pro/tools/web-intelligence",
                 "agency": "https://inten.asia",

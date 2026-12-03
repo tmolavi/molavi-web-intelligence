@@ -3,8 +3,10 @@ Unit Tests for Composio OAuth Service.
 Tests OAuth connection initiation and verified profile/telemetry fetching.
 """
 
-import pytest
 from unittest.mock import AsyncMock, patch
+
+import pytest
+
 from mwie.integrations.composio_service import ComposioService
 
 
@@ -48,11 +50,15 @@ async def test_composio_verify_and_fetch_telemetry():
             "results": {
                 "gmail": {
                     "status": "active",
-                    "accounts": [{"user_info": {"email": "verified_taqi@molavi.pro", "name": "Taqi Molavi"}}],
+                    "accounts": [
+                        {"user_info": {"email": "verified_taqi@molavi.pro", "name": "Taqi Molavi"}}
+                    ],
                 },
                 "google_search_console": {
                     "status": "active",
-                    "accounts": [{"user_info": {"siteEntry": [{"siteUrl": "sc-domain:molavi.pro"}]}}],
+                    "accounts": [
+                        {"user_info": {"siteEntry": [{"siteUrl": "sc-domain:molavi.pro"}]}}
+                    ],
                 },
                 "google_analytics": {"status": "active"},
             }

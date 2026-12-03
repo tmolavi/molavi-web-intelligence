@@ -4,6 +4,7 @@ Asserts zero email/domain/query leakage into anonymized_industry_benchmarks.
 """
 
 import pytest
+
 from mwie.db.database import DatabaseManager
 
 
@@ -45,7 +46,9 @@ async def test_sanitize_for_benchmark_zero_pii():
         "ai_referral_ratio",
         "bucket_month",
     }
-    assert set(sanitized.keys()) == allowed_keys, f"Leakage detected! Extra keys: {set(sanitized.keys()) - allowed_keys}"
+    assert set(sanitized.keys()) == allowed_keys, (
+        f"Leakage detected! Extra keys: {set(sanitized.keys()) - allowed_keys}"
+    )
 
     # 2. String value checks: assert no email, domain, or protocol leaks
     for key, val in sanitized.items():
@@ -80,7 +83,11 @@ async def test_private_client_audits_persistence_and_drift():
         composio_entity_id="entity_acme_123",
         domain="acme.com",
         gsc_snapshot={"average_ctr": 0.082, "branded_clicks": 50, "total_clicks": 100},
-        ga4_snapshot={"total_sessions": 2000, "ai_referral_sessions": 400, "ai_referral_ratio": 0.2000},
+        ga4_snapshot={
+            "total_sessions": 2000,
+            "ai_referral_sessions": 400,
+            "ai_referral_ratio": 0.2000,
+        },
         mavi_score=65.0,
         evidence_score=60.0,
     )
@@ -98,13 +105,17 @@ async def test_private_client_audits_persistence_and_drift():
     assert drift1["has_drift"] is False
 
     # 2. Second audit (30 days later) with improved scores
-    audit2 = await db.insert_private_client_audit(
+    await db.insert_private_client_audit(
         lead_email="architect@acme.com",
         lead_name="Acme Architect",
         composio_entity_id="entity_acme_123",
         domain="acme.com",
         gsc_snapshot={"average_ctr": 0.125, "branded_clicks": 120, "total_clicks": 200},
-        ga4_snapshot={"total_sessions": 3500, "ai_referral_sessions": 980, "ai_referral_ratio": 0.2800},
+        ga4_snapshot={
+            "total_sessions": 3500,
+            "ai_referral_sessions": 980,
+            "ai_referral_ratio": 0.2800,
+        },
         mavi_score=78.5,
         evidence_score=82.0,
     )
@@ -138,28 +149,32 @@ async def test_anonymized_industry_benchmark_pool_and_percentiles():
     db = DatabaseManager()
 
     # Insert sanitized records
-    rec1 = await db.insert_anonymized_benchmark({
-        "industry_tag": "saas",
-        "mavi_score": 70.0,
-        "seo_score": 75.0,
-        "aeo_score": 70.0,
-        "geo_score": 66.0,
-        "evidence_score": 68.0,
-        "ai_referral_ratio": 0.2200,
-    })
+    rec1 = await db.insert_anonymized_benchmark(
+        {
+            "industry_tag": "saas",
+            "mavi_score": 70.0,
+            "seo_score": 75.0,
+            "aeo_score": 70.0,
+            "geo_score": 66.0,
+            "evidence_score": 68.0,
+            "ai_referral_ratio": 0.2200,
+        }
+    )
     assert "lead_email" not in rec1
     assert "domain" not in rec1
 
     # Insert another with higher score
-    await db.insert_anonymized_benchmark({
-        "industry_tag": "saas",
-        "mavi_score": 85.0,
-        "seo_score": 90.0,
-        "aeo_score": 84.0,
-        "geo_score": 82.0,
-        "evidence_score": 85.0,
-        "ai_referral_ratio": 0.3100,
-    })
+    await db.insert_anonymized_benchmark(
+        {
+            "industry_tag": "saas",
+            "mavi_score": 85.0,
+            "seo_score": 90.0,
+            "aeo_score": 84.0,
+            "geo_score": 82.0,
+            "evidence_score": 85.0,
+            "ai_referral_ratio": 0.3100,
+        }
+    )
 
     # Test percentile calculation for client with score 78.0
     percentiles = await db.get_industry_percentiles(mavi_score=78.0, industry_tag="saas")

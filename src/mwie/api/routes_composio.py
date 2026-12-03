@@ -11,11 +11,12 @@ Endpoints:
 
 from typing import Any, Optional
 from urllib.parse import urlparse
+
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from mwie.crawler.engine import crawl_engine
 from mwie.core.models import ExtractionOptions
+from mwie.crawler.engine import crawl_engine
 from mwie.db.database import db_manager
 from mwie.integrations.composio_service import composio_service
 from mwie.telemetry_correlator import telemetry_correlator
@@ -41,10 +42,16 @@ class EnrichedAuditRequest(BaseModel):
     entity_id: Optional[str] = Field(None, description="Composio entity ID or user email")
     lead_email: Optional[str] = Field(None, description="Verified or provided lead email")
     lead_name: Optional[str] = Field(None, description="Lead name")
-    industry_tag: str = Field(default="general", description="Industry classification for benchmark pooling")
+    industry_tag: str = Field(
+        default="general", description="Industry classification for benchmark pooling"
+    )
     options: ExtractionOptions = Field(default_factory=ExtractionOptions)
-    gsc_data: Optional[dict[str, Any]] = Field(None, description="Optional manual or override GSC snapshot")
-    ga4_data: Optional[dict[str, Any]] = Field(None, description="Optional manual or override GA4 snapshot")
+    gsc_data: Optional[dict[str, Any]] = Field(
+        None, description="Optional manual or override GSC snapshot"
+    )
+    ga4_data: Optional[dict[str, Any]] = Field(
+        None, description="Optional manual or override GA4 snapshot"
+    )
 
 
 # -----------------------------------------------------------------------------
@@ -224,7 +231,7 @@ async def enriched_audit(req: EnrichedAuditRequest):
         "correlation_insight": telemetry_summary["correlation_insight"],
     }
 
-    private_record = await db_manager.insert_private_client_audit(
+    await db_manager.insert_private_client_audit(
         lead_email=lead_email,
         lead_name=lead_name,
         composio_entity_id=entity_id,
@@ -299,7 +306,9 @@ async def enriched_audit(req: EnrichedAuditRequest):
         },
         "extraction_summary": {
             "title": extraction_result.seo.meta_title if extraction_result.seo else None,
-            "word_count": len(extraction_result.markdown.split()) if extraction_result.markdown else 0,
+            "word_count": len(extraction_result.markdown.split())
+            if extraction_result.markdown
+            else 0,
             "latency_ms": round(extraction_result.metadata.execution_time_ms, 2),
         },
     }

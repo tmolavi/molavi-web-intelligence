@@ -54,35 +54,81 @@ class MultiEngineProbe:
 
     QUESTION_STEMS = [
         # English
-        r"\bwhat\b", r"\bhow\b", r"\bwhy\b", r"\bwho\b", r"\bwhich\b",
-        r"\bwhere\b", r"\bwhen\b", r"\bcan\b", r"\bis\b", r"\bare\b",
-        r"\bdoes\b", r"\bshould\b",
+        r"\bwhat\b",
+        r"\bhow\b",
+        r"\bwhy\b",
+        r"\bwho\b",
+        r"\bwhich\b",
+        r"\bwhere\b",
+        r"\bwhen\b",
+        r"\bcan\b",
+        r"\bis\b",
+        r"\bare\b",
+        r"\bdoes\b",
+        r"\bshould\b",
         # Persian
-        r"چگونه", r"چیست", r"کدام", r"آیا", r"چرا", r"چه کسی", r"کجا",
-        r"چه زمانی", r"چطور",
+        r"چگونه",
+        r"چیست",
+        r"کدام",
+        r"آیا",
+        r"چرا",
+        r"چه کسی",
+        r"کجا",
+        r"چه زمانی",
+        r"چطور",
         # Arabic
-        r"ما هو", r"ما هي", r"كيف", r"لماذا", r"هل", r"أين", r"متى", r"من هو",
+        r"ما هو",
+        r"ما هي",
+        r"كيف",
+        r"لماذا",
+        r"هل",
+        r"أين",
+        r"متى",
+        r"من هو",
         # Turkish
-        r"\bnedir\b", r"\bnasıl\b", r"\bnasil\b", r"\bneden\b",
-        r"\bkimdir\b", r"\bhangi\b", r"\bnerede\b", r"\bne zaman\b",
+        r"\bnedir\b",
+        r"\bnasıl\b",
+        r"\bnasil\b",
+        r"\bneden\b",
+        r"\bkimdir\b",
+        r"\bhangi\b",
+        r"\bnerede\b",
+        r"\bne zaman\b",
         # Azerbaijani
-        r"\bnədir\b", r"\bnece\b", r"\bnecə\b", r"\bnədən\b",
-        r"\bhansı\b", r"\bhansi\b", r"\bharada\b", r"\bnə vaxt\b",
+        r"\bnədir\b",
+        r"\bnece\b",
+        r"\bnecə\b",
+        r"\bnədən\b",
+        r"\bhansı\b",
+        r"\bhansi\b",
+        r"\bharada\b",
+        r"\bnə vaxt\b",
     ]
 
     DEFINITION_MARKERS = [
         # English
-        r"\bis an?\b", r"\brefers to\b", r"\bprovides\b", r"\boffers\b",
-        r"\bdelivers\b", r"\bspecializes in\b", r"\bdesigned to\b",
+        r"\bis an?\b",
+        r"\brefers to\b",
+        r"\bprovides\b",
+        r"\boffers\b",
+        r"\bdelivers\b",
+        r"\bspecializes in\b",
+        r"\bdesigned to\b",
         # Persian
         r"یک (?:پلتفرم|ابزار|سیستم|سرویس|مجموعه|شرکت|مرجع)",
         r"ارائه (?:دهنده|می‌دهد|میدهد)",
         r"عبارت است از",
         # Arabic
-        r"عبارة عن", r"يقدم", r"تعتبر", r"يعد", r"منصة",
+        r"عبارة عن",
+        r"يقدم",
+        r"تعتبر",
+        r"يعد",
+        r"منصة",
         # Turkish / Azerbaijani
         r"bir (?:platformdur|araçtır|hizmettir|şirkettir)",
-        r"hizmeti sunar", r"sağlar", r"təqdim edir",
+        r"hizmeti sunar",
+        r"sağlar",
+        r"təqdim edir",
     ]
 
     def __init__(
@@ -183,7 +229,15 @@ class MultiEngineProbe:
 
         schema_facts = 0
         for s in self.schemas:
-            for key in ("offers", "price", "description", "foundingDate", "founder", "author", "knowsAbout"):
+            for key in (
+                "offers",
+                "price",
+                "description",
+                "foundingDate",
+                "founder",
+                "author",
+                "knowsAbout",
+            ):
                 if key in s:
                     schema_facts += 1
 
@@ -196,7 +250,16 @@ class MultiEngineProbe:
         and structured brand/product facts.
         """
         types = self._flatten_schema_types()
-        brand_schemas = {"Organization", "Corporation", "LocalBusiness", "Person", "Brand", "Product", "Service", "WebSite"}
+        brand_schemas = {
+            "Organization",
+            "Corporation",
+            "LocalBusiness",
+            "Person",
+            "Brand",
+            "Product",
+            "Service",
+            "WebSite",
+        }
         has_brand_schema = any(t in brand_schemas for t in types)
         has_graph = any("@id" in s or "@graph" in str(s) for s in self.schemas)
 
@@ -271,7 +334,9 @@ class MultiEngineProbe:
             if is_q:
                 question_headings.append(h)
 
-        faq_schemas = any(t in ("FAQPage", "Question", "Answer") for t in self._flatten_schema_types())
+        faq_schemas = any(
+            t in ("FAQPage", "Question", "Answer") for t in self._flatten_schema_types()
+        )
         q_count = len(question_headings)
         if faq_schemas:
             q_count += 3
@@ -417,7 +482,11 @@ class MultiEngineProbe:
         return total_score, breakdown
 
     def _determine_branded_defense(
-        self, chatgpt_score: int, google_score: int, chatgpt_bd: dict[str, Any], google_bd: dict[str, Any]
+        self,
+        chatgpt_score: int,
+        google_score: int,
+        chatgpt_bd: dict[str, Any],
+        google_bd: dict[str, Any],
     ) -> str:
         defense_points = 0
         if chatgpt_bd.get("brand_in_title"):
