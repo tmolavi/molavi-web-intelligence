@@ -265,3 +265,11 @@ python3 scripts/sync_benchmarks.py
 **Müəllif:** Taqi Molavi  
 **Rəsmi Sayt:** [https://molavi.pro](https://molavi.pro)  
 **Ekosistem İnteqrasiyaları:** [Hermes Agent](integrations/hermes/) | [Hamzad Digital Twins](integrations/hamzad/)
+
+<!-- ECOSYSTEM_INTEGRATION_START -->
+## Memarlıq və Ekosistem İnteqrasiyası
+
+- **Ecosystem Layer**: `Layer 4: GEO Intelligence`
+- **Role**: SSRF qoruması, SchemaHealer və məxfilik-yönümlü anonim bençmark təqdim edən FastAPI + Playwright veb kəşfiyyat xidməti.
+- **Core OS**: [`molavi-agentic-os`](https://github.com/tmolavi/molavi-agentic-os) | **Evolving Memory**: [`tm-second-brain`](https://github.com/tmolavi/tm-second-brain) | **MCP GEO Facade**: [`mcp-geo-server`](https://github.com/tmolavi/mcp-geo-server)
+<!-- ECOSYSTEM_INTEGRATION_END -->

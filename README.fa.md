@@ -269,3 +269,11 @@ python3 scripts/sync_benchmarks.py
 **اتصالات اکوسیستم:** [عامل هوشمند هرمس](integrations/hermes/) | [دوقلوهای دیجیتال همزاد](integrations/hamzad/)
 
 </div>
+
+<!-- ECOSYSTEM_INTEGRATION_START -->
+## معماری و یکپارچه‌سازی در اکوسیستم
+
+- **Ecosystem Layer**: `Layer 4: GEO Intelligence`
+- **Role**: سرویس هوش وب (FastAPI + Playwright) با محافظت SSRF، ماژول SchemaHealer و بنچمارک ناشناس‌سازی‌شده بدون نشت PII.
+- **Core OS**: [`molavi-agentic-os`](https://github.com/tmolavi/molavi-agentic-os) | **Evolving Memory**: [`tm-second-brain`](https://github.com/tmolavi/tm-second-brain) | **MCP GEO Facade**: [`mcp-geo-server`](https://github.com/tmolavi/mcp-geo-server)
+<!-- ECOSYSTEM_INTEGRATION_END -->

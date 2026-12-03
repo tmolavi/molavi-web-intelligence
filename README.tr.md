@@ -265,3 +265,11 @@ Ayrıntılı metodoloji ve tekrarlanabilir rapor: [docs/BENCHMARKS.md](docs/BENC
 **Yazar:** Taqi Molavi  
 **Resmi Web Sitesi:** [https://molavi.pro](https://molavi.pro)  
 **Ekosistem Entegrasyonları:** [Hermes Ajanı](integrations/hermes/) | [Hamzad Dijital İkizleri](integrations/hamzad/)
+
+<!-- ECOSYSTEM_INTEGRATION_START -->
+## Mimari ve Ekosistem Entegrasyonu
+
+- **Ecosystem Layer**: `Layer 4: GEO Intelligence`
+- **Role**: SSRF koruması, SchemaHealer ve gizlilik odaklı anonim kıyaslama sunan FastAPI + Playwright web istihbarat servisi.
+- **Core OS**: [`molavi-agentic-os`](https://github.com/tmolavi/molavi-agentic-os) | **Evolving Memory**: [`tm-second-brain`](https://github.com/tmolavi/tm-second-brain) | **MCP GEO Facade**: [`mcp-geo-server`](https://github.com/tmolavi/mcp-geo-server)
+<!-- ECOSYSTEM_INTEGRATION_END -->
