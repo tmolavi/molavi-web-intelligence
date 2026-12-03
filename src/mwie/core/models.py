@@ -3,7 +3,7 @@ Data models and schemas for Molavi Web Intelligence Engine (MWIE).
 Pure typed Pydantic models.
 """
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -198,7 +198,7 @@ class ExtractionMetadata(BaseModel):
     status_code: int
     content_length: int
     cached: bool = False
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class ExtractionResult(BaseModel):
@@ -247,6 +247,6 @@ class PageComparisonItem(BaseModel):
 
 
 class PageComparisonResult(BaseModel):
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     pages: list[PageComparisonItem]
     insights: list[str]
