@@ -6,9 +6,8 @@ Orchestrates request queues, extraction routing, SEO/GEO analysis, and result ca
 import time
 from urllib.parse import urlparse
 
-from mwie.core.cache import cache
 from mwie.citations.citation_evidence_probe import CitationEvidenceProbe
-from mwie.engines.multi_engine_probe import MultiEngineProbe
+from mwie.core.cache import cache
 from mwie.core.models import (
     CrawlRequest,
     CrawlResult,
@@ -19,6 +18,7 @@ from mwie.core.models import (
 from mwie.core.router import router
 from mwie.crawler.queue import RequestQueue
 from mwie.crawler.robots import robots_manager
+from mwie.engines.multi_engine_probe import MultiEngineProbe
 from mwie.geo.analyzer import GEOAnalyzer
 from mwie.parsing.html_parser import HTMLParser
 from mwie.parsing.markdown_generator import MarkdownGenerator

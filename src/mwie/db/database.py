@@ -34,13 +34,13 @@ CREATE TABLE IF NOT EXISTS private_client_audits (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_private_client_audits_email_domain 
+CREATE INDEX IF NOT EXISTS idx_private_client_audits_email_domain
     ON private_client_audits(lead_email, domain);
 
-CREATE INDEX IF NOT EXISTS idx_private_client_audits_entity 
+CREATE INDEX IF NOT EXISTS idx_private_client_audits_entity
     ON private_client_audits(composio_entity_id);
 
-CREATE INDEX IF NOT EXISTS idx_private_client_audits_created 
+CREATE INDEX IF NOT EXISTS idx_private_client_audits_created
     ON private_client_audits(created_at DESC);
 
 CREATE TABLE IF NOT EXISTS anonymized_industry_benchmarks (
@@ -56,10 +56,10 @@ CREATE TABLE IF NOT EXISTS anonymized_industry_benchmarks (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_anon_benchmarks_industry_bucket 
+CREATE INDEX IF NOT EXISTS idx_anon_benchmarks_industry_bucket
     ON anonymized_industry_benchmarks(industry_tag, bucket_month);
 
-CREATE INDEX IF NOT EXISTS idx_anon_benchmarks_mavi 
+CREATE INDEX IF NOT EXISTS idx_anon_benchmarks_mavi
     ON anonymized_industry_benchmarks(mavi_score DESC);
 """
 
@@ -67,12 +67,78 @@ CREATE INDEX IF NOT EXISTS idx_anon_benchmarks_mavi
 _in_memory_private_audits: list[dict[str, Any]] = []
 _in_memory_benchmarks: list[dict[str, Any]] = [
     # Seed sample baseline industry benchmarks
-    {"id": 1, "industry_tag": "technology", "mavi_score": 68.5, "rp_score": 72.0, "cs_score": 65.0, "es_score": 70.0, "evidence_score": 62.0, "ai_referral_ratio": 0.2450, "bucket_month": "2026-11", "created_at": "2026-11-01T00:00:00Z"},
-    {"id": 2, "industry_tag": "technology", "mavi_score": 75.0, "rp_score": 80.0, "cs_score": 74.0, "es_score": 78.0, "evidence_score": 71.0, "ai_referral_ratio": 0.2900, "bucket_month": "2026-11", "created_at": "2026-11-02T00:00:00Z"},
-    {"id": 3, "industry_tag": "technology", "mavi_score": 54.0, "rp_score": 58.0, "cs_score": 51.0, "es_score": 55.0, "evidence_score": 48.0, "ai_referral_ratio": 0.1600, "bucket_month": "2026-11", "created_at": "2026-11-03T00:00:00Z"},
-    {"id": 4, "industry_tag": "general", "mavi_score": 62.0, "rp_score": 64.0, "cs_score": 60.0, "es_score": 65.0, "evidence_score": 55.0, "ai_referral_ratio": 0.1950, "bucket_month": "2026-11", "created_at": "2026-11-01T00:00:00Z"},
-    {"id": 5, "industry_tag": "general", "mavi_score": 71.5, "rp_score": 75.0, "cs_score": 70.0, "es_score": 73.0, "evidence_score": 68.0, "ai_referral_ratio": 0.2520, "bucket_month": "2026-11", "created_at": "2026-11-02T00:00:00Z"},
-    {"id": 6, "industry_tag": "ecommerce", "mavi_score": 59.0, "rp_score": 62.0, "cs_score": 58.0, "es_score": 61.0, "evidence_score": 50.0, "ai_referral_ratio": 0.1450, "bucket_month": "2026-11", "created_at": "2026-11-01T00:00:00Z"},
+    {
+        "id": 1,
+        "industry_tag": "technology",
+        "mavi_score": 68.5,
+        "rp_score": 72.0,
+        "cs_score": 65.0,
+        "es_score": 70.0,
+        "evidence_score": 62.0,
+        "ai_referral_ratio": 0.2450,
+        "bucket_month": "2026-11",
+        "created_at": "2026-11-01T00:00:00Z",
+    },
+    {
+        "id": 2,
+        "industry_tag": "technology",
+        "mavi_score": 75.0,
+        "rp_score": 80.0,
+        "cs_score": 74.0,
+        "es_score": 78.0,
+        "evidence_score": 71.0,
+        "ai_referral_ratio": 0.2900,
+        "bucket_month": "2026-11",
+        "created_at": "2026-11-02T00:00:00Z",
+    },
+    {
+        "id": 3,
+        "industry_tag": "technology",
+        "mavi_score": 54.0,
+        "rp_score": 58.0,
+        "cs_score": 51.0,
+        "es_score": 55.0,
+        "evidence_score": 48.0,
+        "ai_referral_ratio": 0.1600,
+        "bucket_month": "2026-11",
+        "created_at": "2026-11-03T00:00:00Z",
+    },
+    {
+        "id": 4,
+        "industry_tag": "general",
+        "mavi_score": 62.0,
+        "rp_score": 64.0,
+        "cs_score": 60.0,
+        "es_score": 65.0,
+        "evidence_score": 55.0,
+        "ai_referral_ratio": 0.1950,
+        "bucket_month": "2026-11",
+        "created_at": "2026-11-01T00:00:00Z",
+    },
+    {
+        "id": 5,
+        "industry_tag": "general",
+        "mavi_score": 71.5,
+        "rp_score": 75.0,
+        "cs_score": 70.0,
+        "es_score": 73.0,
+        "evidence_score": 68.0,
+        "ai_referral_ratio": 0.2520,
+        "bucket_month": "2026-11",
+        "created_at": "2026-11-02T00:00:00Z",
+    },
+    {
+        "id": 6,
+        "industry_tag": "ecommerce",
+        "mavi_score": 59.0,
+        "rp_score": 62.0,
+        "cs_score": 58.0,
+        "es_score": 61.0,
+        "evidence_score": 50.0,
+        "ai_referral_ratio": 0.1450,
+        "bucket_month": "2026-11",
+        "created_at": "2026-11-01T00:00:00Z",
+    },
 ]
 
 
@@ -86,10 +152,14 @@ class DatabaseManager:
             return None
         if self._pool is None:
             try:
-                self._pool = await asyncpg.create_pool(dsn=self.database_url, min_size=1, max_size=10)
+                self._pool = await asyncpg.create_pool(
+                    dsn=self.database_url, min_size=1, max_size=10
+                )
                 await self.init_db()
             except Exception as e:
-                logger.warning("Could not connect to PostgreSQL via asyncpg: %s. Using local privacy store.", e)
+                logger.warning(
+                    "Could not connect to PostgreSQL via asyncpg: %s. Using local privacy store.", e
+                )
                 self._pool = None
         return self._pool
 
@@ -121,7 +191,9 @@ class DatabaseManager:
         It is strictly forbidden to expose this table to public endpoints.
         """
         clean_email = lead_email.strip().lower()
-        clean_domain = domain.strip().lower().replace("http://", "").replace("https://", "").split("/")[0]
+        clean_domain = (
+            domain.strip().lower().replace("http://", "").replace("https://", "").split("/")[0]
+        )
 
         pool = await self.get_pool()
         if pool:
@@ -171,7 +243,9 @@ class DatabaseManager:
         to calculate longitudinal drift.
         """
         clean_email = lead_email.strip().lower()
-        clean_domain = domain.strip().lower().replace("http://", "").replace("https://", "").split("/")[0]
+        clean_domain = (
+            domain.strip().lower().replace("http://", "").replace("https://", "").split("/")[0]
+        )
 
         pool = await self.get_pool()
         if pool:
@@ -192,7 +266,8 @@ class DatabaseManager:
 
         # Fallback in-memory: find matching records sorted by created_at DESC
         matches = [
-            r for r in _in_memory_private_audits
+            r
+            for r in _in_memory_private_audits
             if r["lead_email"] == clean_email and r["domain"] == clean_domain
         ]
         if len(matches) >= 2:
@@ -293,7 +368,12 @@ class DatabaseManager:
         for key in raw_audit_data.keys():
             k_lower = key.lower()
             # If anyone passes a raw PII field directly, verify it is completely discarded
-            if any(sub in k_lower for sub in forbidden_substrings) and k_lower not in ["evidence_score", "rp_score", "cs_score", "es_score"]:
+            if any(sub in k_lower for sub in forbidden_substrings) and k_lower not in [
+                "evidence_score",
+                "rp_score",
+                "cs_score",
+                "es_score",
+            ]:
                 logger.debug("PII key detected in raw payload and will be stripped: %s", key)
 
         # 2. Extract or calculate normalized scores
@@ -344,15 +424,23 @@ class DatabaseManager:
         # FINAL INVARIANT SAFETY CHECK: Assert ZERO PII keys in sanitized record
         for k in sanitized_record.keys():
             assert k in [
-                "industry_tag", "mavi_score", "rp_score", "cs_score", "es_score",
-                "evidence_score", "ai_referral_ratio", "bucket_month"
+                "industry_tag",
+                "mavi_score",
+                "rp_score",
+                "cs_score",
+                "es_score",
+                "evidence_score",
+                "ai_referral_ratio",
+                "bucket_month",
             ], f"Forbidden key {k} breached privacy boundary!"
 
         # Assert no string values contain '@' or 'http'
         for val in sanitized_record.values():
             if isinstance(val, str):
                 assert "@" not in val, "Email detected in benchmark value!"
-                assert "http://" not in val and "https://" not in val, "URL detected in benchmark value!"
+                assert "http://" not in val and "https://" not in val, (
+                    "URL detected in benchmark value!"
+                )
 
         return sanitized_record
 
@@ -364,7 +452,9 @@ class DatabaseManager:
         Inserts sanitized, non-PII benchmark record into PostgreSQL.
         """
         # Re-enforce sanitizer
-        data = self.sanitize_for_benchmark(sanitized_data, sanitized_data.get("industry_tag", "general"))
+        data = self.sanitize_for_benchmark(
+            sanitized_data, sanitized_data.get("industry_tag", "general")
+        )
 
         pool = await self.get_pool()
         if pool:
@@ -414,7 +504,7 @@ class DatabaseManager:
             async with pool.acquire() as conn:
                 stats = await conn.fetchrow(
                     """
-                    SELECT 
+                    SELECT
                         COUNT(*) as total_samples,
                         COUNT(*) FILTER (WHERE mavi_score <= $1) as below_count,
                         AVG(mavi_score) as avg_mavi,
@@ -435,14 +525,15 @@ class DatabaseManager:
                         "sample_size": total,
                         "percentile": min(99.9, max(1.0, percentile)),
                         "industry_avg_mavi": round(float(stats["avg_mavi"] or 65.0), 1),
-                        "industry_avg_ai_referral_ratio": round(float(stats["avg_ai_ratio"] or 0.22), 4),
+                        "industry_avg_ai_referral_ratio": round(
+                            float(stats["avg_ai_ratio"] or 0.22), 4
+                        ),
                         "industry_avg_evidence": round(float(stats["avg_evidence"] or 60.0), 1),
                     }
 
         # Fallback in-memory
         samples = [
-            b for b in _in_memory_benchmarks
-            if b["industry_tag"] in [clean_industry, "general"]
+            b for b in _in_memory_benchmarks if b["industry_tag"] in [clean_industry, "general"]
         ]
         if not samples:
             samples = _in_memory_benchmarks

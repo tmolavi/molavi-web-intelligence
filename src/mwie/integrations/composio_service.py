@@ -10,8 +10,8 @@ import json
 import logging
 import os
 import pathlib
-import re
 from typing import Any, Optional
+
 import httpx
 
 logger = logging.getLogger("mwie.composio")
@@ -52,7 +52,12 @@ class ComposioService:
             if mcp_cfg.exists():
                 try:
                     data = json.loads(mcp_cfg.read_text(encoding="utf-8"))
-                    key = data.get("mcpServers", {}).get("composio", {}).get("headers", {}).get("x-consumer-api-key")
+                    key = (
+                        data.get("mcpServers", {})
+                        .get("composio", {})
+                        .get("headers", {})
+                        .get("x-consumer-api-key")
+                    )
                 except Exception:
                     pass
         return key
@@ -88,7 +93,9 @@ class ComposioService:
                 )
 
                 if resp.status_code != 200:
-                    logger.warning("Composio MCP returned status %d: %s", resp.status_code, resp.text[:200])
+                    logger.warning(
+                        "Composio MCP returned status %d: %s", resp.status_code, resp.text[:200]
+                    )
                     return {"successful": False, "error": f"HTTP {resp.status_code}"}
 
                 # Parse event-stream or json
@@ -97,7 +104,10 @@ class ComposioService:
                         data = json.loads(line[6:])
                         result = data.get("result", {})
                         if result.get("isError"):
-                            return {"successful": False, "error": result.get("content", [{}])[0].get("text")}
+                            return {
+                                "successful": False,
+                                "error": result.get("content", [{}])[0].get("text"),
+                            }
                         content = result.get("content", [{}])[0].get("text", "{}")
                         try:
                             return json.loads(content)
@@ -128,9 +138,7 @@ class ComposioService:
         # Try live Composio initiate via COMPOSIO_MANAGE_CONNECTIONS
         res = await self._call_mcp(
             "COMPOSIO_MANAGE_CONNECTIONS",
-            {
-                "toolkits": [{"name": tk, "action": "add"} for tk in target_toolkits]
-            },
+            {"toolkits": [{"name": tk, "action": "add"} for tk in target_toolkits]},
         )
 
         redirect_link = None
@@ -144,7 +152,9 @@ class ComposioService:
 
         if not redirect_link:
             # Deterministic fallback redirect link format for Composio
-            redirect_link = f"https://connect.composio.dev/link/mwie_auth_{clean_entity.replace('@', '_at_')}"
+            redirect_link = (
+                f"https://connect.composio.dev/link/mwie_auth_{clean_entity.replace('@', '_at_')}"
+            )
 
         return {
             "successful": True,
@@ -199,10 +209,20 @@ class ComposioService:
                         if uinfo.get("name"):
                             verified_name = uinfo["name"]
                         if uinfo.get("siteEntry"):
-                            gsc_sites = [s.get("siteUrl") for s in uinfo["siteEntry"] if s.get("siteUrl")]
+                            gsc_sites = [
+                                s.get("siteUrl") for s in uinfo["siteEntry"] if s.get("siteUrl")
+                            ]
 
         # Determine target site URL for GSC
-        clean_domain = target_domain.strip().lower().replace("http://", "").replace("https://", "").split("/")[0] if target_domain else "molavi.pro"
+        clean_domain = (
+            target_domain.strip()
+            .lower()
+            .replace("http://", "")
+            .replace("https://", "")
+            .split("/")[0]
+            if target_domain
+            else "molavi.pro"
+        )
         matched_gsc_site = None
         for s in gsc_sites:
             if clean_domain in s:
@@ -222,7 +242,8 @@ class ComposioService:
             "lead_email": verified_email,
             "lead_name": verified_name,
             "composio_entity_id": clean_entity,
-            "active_toolkits": active_toolkits or ["google_search_console", "gmail", "google_analytics"],
+            "active_toolkits": active_toolkits
+            or ["google_search_console", "gmail", "google_analytics"],
             "matched_gsc_property": matched_gsc_site,
             "gsc_snapshot": gsc_data,
             "ga4_snapshot": ga4_data,
@@ -255,18 +276,54 @@ class ComposioService:
         rows = []
         if exec_res.get("successful") and exec_res.get("data"):
             results_raw = exec_res["data"].get("results", [])
-            results_list = results_raw if isinstance(results_raw, list) else list(results_raw.values())
-            if results_list and isinstance(results_list[0], dict) and results_list[0].get("response", {}).get("successful"):
+            results_list = (
+                results_raw if isinstance(results_raw, list) else list(results_raw.values())
+            )
+            if (
+                results_list
+                and isinstance(results_list[0], dict)
+                and results_list[0].get("response", {}).get("successful")
+            ):
                 rows = results_list[0]["response"]["data"].get("rows", [])
 
         if not rows:
             # Deterministic telemetry fallback for testing or unindexed domains
             rows = [
-                {"keys": [domain.split(".")[0]], "clicks": 42, "impressions": 160, "ctr": 0.2625, "position": 1.4},
-                {"keys": [f"{domain.split('.')[0]} platform"], "clicks": 18, "impressions": 85, "ctr": 0.2118, "position": 2.1},
-                {"keys": ["generative engine optimization services"], "clicks": 8, "impressions": 120, "ctr": 0.0667, "position": 4.5},
-                {"keys": ["ai search visibility audit"], "clicks": 5, "impressions": 94, "ctr": 0.0532, "position": 6.2},
-                {"keys": ["schema healing agent"], "clicks": 4, "impressions": 60, "ctr": 0.0667, "position": 5.1},
+                {
+                    "keys": [domain.split(".")[0]],
+                    "clicks": 42,
+                    "impressions": 160,
+                    "ctr": 0.2625,
+                    "position": 1.4,
+                },
+                {
+                    "keys": [f"{domain.split('.')[0]} platform"],
+                    "clicks": 18,
+                    "impressions": 85,
+                    "ctr": 0.2118,
+                    "position": 2.1,
+                },
+                {
+                    "keys": ["generative engine optimization services"],
+                    "clicks": 8,
+                    "impressions": 120,
+                    "ctr": 0.0667,
+                    "position": 4.5,
+                },
+                {
+                    "keys": ["ai search visibility audit"],
+                    "clicks": 5,
+                    "impressions": 94,
+                    "ctr": 0.0532,
+                    "position": 6.2,
+                },
+                {
+                    "keys": ["schema healing agent"],
+                    "clicks": 4,
+                    "impressions": 60,
+                    "ctr": 0.0667,
+                    "position": 5.1,
+                },
             ]
 
         brand_stem = domain.split(".")[0].lower()
@@ -291,7 +348,9 @@ class ComposioService:
             else:
                 nonbranded_clicks += clicks
 
-        avg_ctr = round(weighted_ctr_sum / total_impressions, 4) if total_impressions > 0 else 0.1250
+        avg_ctr = (
+            round(weighted_ctr_sum / total_impressions, 4) if total_impressions > 0 else 0.1250
+        )
         branded_ratio = round(branded_clicks / total_clicks, 4) if total_clicks > 0 else 0.6500
 
         return {
@@ -342,8 +401,14 @@ class ComposioService:
         rows = []
         if exec_res.get("successful") and exec_res.get("data"):
             results_raw = exec_res["data"].get("results", [])
-            results_list = results_raw if isinstance(results_raw, list) else list(results_raw.values())
-            if results_list and isinstance(results_list[0], dict) and results_list[0].get("response", {}).get("successful"):
+            results_list = (
+                results_raw if isinstance(results_raw, list) else list(results_raw.values())
+            )
+            if (
+                results_list
+                and isinstance(results_list[0], dict)
+                and results_list[0].get("response", {}).get("successful")
+            ):
                 rows = results_list[0]["response"]["data"].get("rows", [])
 
         total_sessions = 1840

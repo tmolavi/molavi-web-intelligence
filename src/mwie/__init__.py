@@ -10,8 +10,6 @@ __author__ = "Taqi Molavi"
 __license__ = "Apache-2.0"
 
 from mwie.citations.citation_evidence_probe import CitationEvidenceProbe
-from mwie.engines.multi_engine_probe import MultiEngineProbe
-from mwie.telemetry_correlator import TelemetryCorrelator, telemetry_correlator
 from mwie.core.models import (
     CitationEvidenceReport,
     CrawlRequest,
@@ -21,6 +19,8 @@ from mwie.core.models import (
     GEOReport,
     SEOReport,
 )
+from mwie.engines.multi_engine_probe import MultiEngineProbe
+from mwie.telemetry_correlator import TelemetryCorrelator, telemetry_correlator
 
 __all__ = [
     "CitationEvidenceProbe",

@@ -9,8 +9,9 @@ Asserts:
 """
 
 import pytest
-from mwie.telemetry_correlator import TelemetryCorrelator, telemetry_correlator
+
 from mwie.db.database import DatabaseManager
+from mwie.telemetry_correlator import TelemetryCorrelator
 
 
 def test_isolate_ai_referrals_all_engines():
@@ -19,12 +20,30 @@ def test_isolate_ai_referrals_all_engines():
     ga4_payload = {
         "total_sessions": 5000,
         "rows": [
-            {"dimensionValues": [{"value": "chatgpt.com / referral"}], "metricValues": [{"value": "600"}]},
-            {"dimensionValues": [{"value": "perplexity.ai / referral"}], "metricValues": [{"value": "350"}]},
-            {"dimensionValues": [{"value": "claude.ai / referral"}], "metricValues": [{"value": "150"}]},
-            {"dimensionValues": [{"value": "gemini.google.com / referral"}], "metricValues": [{"value": "80"}]},
-            {"dimensionValues": [{"value": "copilot.microsoft.com / referral"}], "metricValues": [{"value": "70"}]},
-            {"dimensionValues": [{"value": "google / organic"}], "metricValues": [{"value": "3000"}]},
+            {
+                "dimensionValues": [{"value": "chatgpt.com / referral"}],
+                "metricValues": [{"value": "600"}],
+            },
+            {
+                "dimensionValues": [{"value": "perplexity.ai / referral"}],
+                "metricValues": [{"value": "350"}],
+            },
+            {
+                "dimensionValues": [{"value": "claude.ai / referral"}],
+                "metricValues": [{"value": "150"}],
+            },
+            {
+                "dimensionValues": [{"value": "gemini.google.com / referral"}],
+                "metricValues": [{"value": "80"}],
+            },
+            {
+                "dimensionValues": [{"value": "copilot.microsoft.com / referral"}],
+                "metricValues": [{"value": "70"}],
+            },
+            {
+                "dimensionValues": [{"value": "google / organic"}],
+                "metricValues": [{"value": "3000"}],
+            },
             {"dimensionValues": [{"value": "direct / none"}], "metricValues": [{"value": "750"}]},
         ],
     }
@@ -59,8 +78,18 @@ def test_analyze_gsc_clicks_branded_ratio():
         "top_queries_sample": [
             {"query": "molavi pro services", "clicks": 200, "impressions": 1000, "ctr": 0.20},
             {"query": "molavi ai audit", "clicks": 100, "impressions": 800, "ctr": 0.125},
-            {"query": "best geo optimization tools", "clicks": 120, "impressions": 4000, "ctr": 0.03},
-            {"query": "generative engine citation schema", "clicks": 80, "impressions": 4200, "ctr": 0.019},
+            {
+                "query": "best geo optimization tools",
+                "clicks": 120,
+                "impressions": 4000,
+                "ctr": 0.03,
+            },
+            {
+                "query": "generative engine citation schema",
+                "clicks": 80,
+                "impressions": 4200,
+                "ctr": 0.019,
+            },
         ],
     }
 
@@ -153,7 +182,9 @@ async def test_zero_pii_in_anonymized_benchmark():
         "ai_referral_ratio",
         "bucket_month",
     }
-    assert set(sanitized.keys()) == allowed_keys, f"PII or excess keys leaked: {set(sanitized.keys()) - allowed_keys}"
+    assert set(sanitized.keys()) == allowed_keys, (
+        f"PII or excess keys leaked: {set(sanitized.keys()) - allowed_keys}"
+    )
 
     # Verify zero PII in strings
     for k, v in sanitized.items():

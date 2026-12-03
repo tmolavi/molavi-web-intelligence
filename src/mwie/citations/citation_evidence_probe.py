@@ -85,7 +85,22 @@ class CitationEvidenceProbe:
         "جدول الأسعار",
     ]
 
-    CURRENCY_SYMBOLS = ["$", "€", "£", "¥", "₺", "تومان", "ریال", "USD", "EUR", "TRY", "IRR", "AZN", "GBP", "AED"]
+    CURRENCY_SYMBOLS = [
+        "$",
+        "€",
+        "£",
+        "¥",
+        "₺",
+        "تومان",
+        "ریال",
+        "USD",
+        "EUR",
+        "TRY",
+        "IRR",
+        "AZN",
+        "GBP",
+        "AED",
+    ]
 
     def __init__(
         self,
@@ -126,7 +141,9 @@ class CitationEvidenceProbe:
                 author = cite_tag.get_text(separator=" ", strip=True)
             else:
                 # Check for attribution dash pattern: -- Name or — Name
-                dash_match = re.search(r"[\u2014\u2013-]{1,2}\s*([A-Z\u0600-\u06FF][^\n,\.]{2,40})", quote_text)
+                dash_match = re.search(
+                    r"[\u2014\u2013-]{1,2}\s*([A-Z\u0600-\u06FF][^\n,\.]{2,40})", quote_text
+                )
                 if dash_match:
                     author = dash_match.group(1).strip()
 
@@ -163,9 +180,14 @@ class CitationEvidenceProbe:
         # e.g., "quoted sentence" said Author, or «نقل‌قول» به گفته فلانی
         text_quote_patterns = [
             # Persian / Arabic «...» with attribution
-            re.compile(r"«([^»]{15,300})»(?:\s*(?:به گفته|به نقل از|اظهار داشت|تصریح کرد|قال|صرح)\s+([^\n\.،]{3,35}))?"),
+            re.compile(
+                r"«([^»]{15,300})»(?:\s*(?:به گفته|به نقل از|اظهار داشت|تصریح کرد|قال|صرح)\s+([^\n\.،]{3,35}))?"
+            ),
             # Latin / English / Turkish “...” with attribution
-            re.compile(r'["“]([^"”]{15,300})["”]\s*(?:said|stated|noted|explained|according to|reports|dedi|belirtti|görə)\s+([A-ZÇĞİÖŞÜ][A-Za-zÇĞİÖŞÜçğıöşü\s]{2,35})', re.IGNORECASE),
+            re.compile(
+                r'["“]([^"”]{15,300})["”]\s*(?:said|stated|noted|explained|according to|reports|dedi|belirtti|görə)\s+([A-ZÇĞİÖŞÜ][A-Za-zÇĞİÖŞÜçğıöşü\s]{2,35})',
+                re.IGNORECASE,
+            ),
         ]
 
         for pat in text_quote_patterns:
@@ -176,7 +198,9 @@ class CitationEvidenceProbe:
                     continue
                 seen_texts.add(cleaned_key)
 
-                author = match.group(2).strip() if len(match.groups()) >= 2 and match.group(2) else None
+                author = (
+                    match.group(2).strip() if len(match.groups()) >= 2 and match.group(2) else None
+                )
                 quotes.append(
                     ExpertQuoteItem(
                         quote=q_body,
@@ -195,7 +219,10 @@ class CitationEvidenceProbe:
         seen_claims: set[str] = set()
 
         # 1. Percentages
-        pct_regex = re.compile(r"(?:[^\.\n;]{0,40}\b\d+(?:\.\d+)?%(?:\s*(?:increase|decrease|growth|share|confidence|rate|درصد|yüzde|faiz))?[^\.\n;]{0,50})", re.IGNORECASE)
+        pct_regex = re.compile(
+            r"(?:[^\.\n;]{0,40}\b\d+(?:\.\d+)?%(?:\s*(?:increase|decrease|growth|share|confidence|rate|درصد|yüzde|faiz))?[^\.\n;]{0,50})",
+            re.IGNORECASE,
+        )
         for m in pct_regex.finditer(self.clean_text):
             txt = m.group(0).strip()
             if len(txt) >= 8 and txt.lower() not in seen_claims:
@@ -237,7 +264,9 @@ class CitationEvidenceProbe:
                 netloc = parsed.netloc.lower()
                 is_edu = netloc.endswith(".edu") or ".edu." in netloc
                 is_org = netloc.endswith(".org") or ".org." in netloc
-                is_research = any(netloc == rd or netloc.endswith("." + rd) for rd in self.RESEARCH_DOMAINS)
+                is_research = any(
+                    netloc == rd or netloc.endswith("." + rd) for rd in self.RESEARCH_DOMAINS
+                )
 
                 if is_edu or is_research or (is_org and "wikipedia" not in netloc):
                     matched_label = netloc
@@ -258,7 +287,7 @@ class CitationEvidenceProbe:
 
     def evaluate_offer_transparency(self) -> OfferTransparencyReport:
         """Evaluates commercial pages for explicit pricing, scope tables, and structured deliverables."""
-        url_lower = self.url.lower()
+        self.url.lower()
         parsed_path = urlparse(self.url).path.lower()
         text_lower = self.clean_text.lower()
 
@@ -281,10 +310,12 @@ class CitationEvidenceProbe:
         has_table = bool(self.soup.find("table"))
         has_price_grid = bool(
             self.soup.find(
-                lambda tag: tag.name in ["div", "section", "article"]
-                and any(
-                    cls_kw in " ".join(tag.get("class", [])).lower()
-                    for cls_kw in ["pricing", "price", "plans", "tier", "tarif", "paket"]
+                lambda tag: (
+                    tag.name in ["div", "section", "article"]
+                    and any(
+                        cls_kw in " ".join(tag.get("class", [])).lower()
+                        for cls_kw in ["pricing", "price", "plans", "tier", "tarif", "paket"]
+                    )
                 )
             )
         )
@@ -301,7 +332,10 @@ class CitationEvidenceProbe:
         deliverables_count = 0
         deliverable_patterns = [
             re.compile(r"[\u2713\u2714\u2611\u2022\u25cf\u2705]"),  # checkmark or bullet symbols
-            re.compile(r"\b(included|deliverable|deliverables|feature|sla|timeline|تحویل|ضمانت|تعهد|teslimat|daxildir)\b", re.IGNORECASE),
+            re.compile(
+                r"\b(included|deliverable|deliverables|feature|sla|timeline|تحویل|ضمانت|تعهد|teslimat|daxildir)\b",
+                re.IGNORECASE,
+            ),
         ]
 
         for li in self.soup.find_all("li"):
@@ -349,7 +383,11 @@ class CitationEvidenceProbe:
 
         # 2. Verifiable Statistical Claims & Empirical Grounding (up to 40 pts)
         # 20 pts from percentage/figures + 20 pts from primary research citations
-        stat_points = min(20, len([c for c in statistical_claims if c.claim_type in ["percentage", "year_figure"]]) * 5)
+        stat_points = min(
+            20,
+            len([c for c in statistical_claims if c.claim_type in ["percentage", "year_figure"]])
+            * 5,
+        )
         research_points = min(20, len(research_domains) * 10)
         empirical_score = stat_points + research_points
 

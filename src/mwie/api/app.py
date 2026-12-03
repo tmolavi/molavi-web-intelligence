@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from mwie import __version__
+from mwie.api.routes_composio import router as composio_router
 from mwie.core.models import (
     AdapterStats,
     CitationEvidenceReport,
@@ -21,10 +22,9 @@ from mwie.core.models import (
 )
 from mwie.crawler.engine import crawl_engine
 from mwie.crawler.sitemap import SitemapParser
+from mwie.db.database import db_manager
 from mwie.extraction.registry import registry
 from mwie.seo.comparator import PageComparator
-from mwie.api.routes_composio import router as composio_router
-from mwie.db.database import db_manager
 
 app = FastAPI(
     title="Molavi Web Intelligence Engine (MWIE) API",
@@ -125,7 +125,9 @@ async def analyze_citation_evidence(req: ExtractRequest):
     try:
         res = await crawl_engine.extract_single(req.url, req.options)
         if not res.evidence_citability:
-            raise HTTPException(status_code=500, detail="Citation evidence analysis failed to produce report.")
+            raise HTTPException(
+                status_code=500, detail="Citation evidence analysis failed to produce report."
+            )
         return res.evidence_citability
     except HTTPException:
         raise
@@ -139,7 +141,9 @@ async def analyze_multi_engine(req: ExtractRequest):
         req.options.extract_engine_matrix = True
         res = await crawl_engine.extract_single(req.url, req.options)
         if not res.engine_matrix:
-            raise HTTPException(status_code=500, detail="Multi-engine matrix analysis failed to produce report.")
+            raise HTTPException(
+                status_code=500, detail="Multi-engine matrix analysis failed to produce report."
+            )
         return res.engine_matrix
     except HTTPException:
         raise

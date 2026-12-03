@@ -93,7 +93,9 @@ class TelemetryCorrelator:
         total_sessions = int(ga4_snapshot.get("total_sessions", 0))
 
         # Check for pre-aggregated breakdown or raw rows
-        breakdown_in = ga4_snapshot.get("ai_platforms_breakdown") or ga4_snapshot.get("breakdown") or {}
+        breakdown_in = (
+            ga4_snapshot.get("ai_platforms_breakdown") or ga4_snapshot.get("breakdown") or {}
+        )
         raw_rows = ga4_snapshot.get("rows") or []
 
         engine_counts: dict[str, int] = {
@@ -134,7 +136,9 @@ class TelemetryCorrelator:
         if total_sessions <= 0:
             total_sessions = max(total_ai_sessions * 3, 100)
 
-        ai_referral_ratio = round(total_ai_sessions / total_sessions, 4) if total_sessions > 0 else 0.0
+        ai_referral_ratio = (
+            round(total_ai_sessions / total_sessions, 4) if total_sessions > 0 else 0.0
+        )
         ai_referral_share_pct = round(ai_referral_ratio * 100, 2)
 
         engine_breakdown: dict[str, dict[str, Any]] = {}
@@ -171,14 +175,18 @@ class TelemetryCorrelator:
 
         # Compute from top queries sample if branded counts are missing
         if branded_clicks is None or nonbranded_clicks is None:
-            top_queries = gsc_snapshot.get("top_queries_sample") or gsc_snapshot.get("top_queries") or []
+            top_queries = (
+                gsc_snapshot.get("top_queries_sample") or gsc_snapshot.get("top_queries") or []
+            )
             if top_queries:
                 b_clicks = 0
                 nb_clicks = 0
                 for q in top_queries:
                     query_text = (q.get("query") or "").lower()
                     c = int(q.get("clicks", 0))
-                    if brand_stem and (brand_stem in query_text or "molavi" in query_text or "مولوی" in query_text):
+                    if brand_stem and (
+                        brand_stem in query_text or "molavi" in query_text or "مولوی" in query_text
+                    ):
                         b_clicks += c
                     else:
                         nb_clicks += c
@@ -243,16 +251,18 @@ class TelemetryCorrelator:
             overlaps = (s_date <= ano_end) and (e_date >= ano_start)
 
             if overlaps:
-                flagged_anomalies.append({
-                    "anomaly_id": anomaly["anomaly_id"],
-                    "title": anomaly["title"],
-                    "window": f"{ano_start} to {ano_end}",
-                    "severity": anomaly["severity"],
-                    "affected_metrics": anomaly["affected_metrics"],
-                    "impact_summary": anomaly["impact_summary"],
-                    "advisory": anomaly["advisory"],
-                    "flagged": True,
-                })
+                flagged_anomalies.append(
+                    {
+                        "anomaly_id": anomaly["anomaly_id"],
+                        "title": anomaly["title"],
+                        "window": f"{ano_start} to {ano_end}",
+                        "severity": anomaly["severity"],
+                        "affected_metrics": anomaly["affected_metrics"],
+                        "impact_summary": anomaly["impact_summary"],
+                        "advisory": anomaly["advisory"],
+                        "flagged": True,
+                    }
+                )
 
         return {
             "anomaly_detected": len(flagged_anomalies) > 0,
@@ -399,12 +409,20 @@ class TelemetryCorrelator:
         # Assert zero PII
         for key, val in sanitized.items():
             assert key in [
-                "industry_tag", "mavi_score", "rp_score", "cs_score", "es_score",
-                "evidence_score", "ai_referral_ratio", "bucket_month"
+                "industry_tag",
+                "mavi_score",
+                "rp_score",
+                "cs_score",
+                "es_score",
+                "evidence_score",
+                "ai_referral_ratio",
+                "bucket_month",
             ], f"Forbidden key breached benchmark boundary: {key}"
             if isinstance(val, str):
                 assert "@" not in val, f"Email breached benchmark: {val}"
-                assert "http://" not in val and "https://" not in val, f"URL breached benchmark: {val}"
+                assert "http://" not in val and "https://" not in val, (
+                    f"URL breached benchmark: {val}"
+                )
 
         return sanitized
 
